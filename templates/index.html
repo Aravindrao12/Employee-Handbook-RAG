@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Employee Handbook Q&A</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f4f7;
+      margin: 0;
+      padding: 20px;
+    }
+    .box {
+      max-width: 600px;
+      margin: 40px auto;
+      background: #ffffff;
+      padding: 24px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    h2 { margin-top: 0; }
+    input {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      box-sizing: border-box;
+    }
+    button {
+      margin-top: 10px;
+      padding: 10px 20px;
+      font-size: 16px;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:disabled { background: #93a8d6; cursor: not-allowed; }
+    #answer {
+      margin-top: 20px;
+      padding: 12px;
+      background: #f2f4f7;
+      border-radius: 6px;
+      white-space: pre-wrap;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Employee Handbook Q&A</h2>
+    <input type="text" id="question" placeholder="Ask a question, e.g. What is the leave policy?">
+    <button id="askBtn">Ask</button>
+    <div id="answer"></div>
+  </div>
+
+  <script>
+    const API_URL = "http://127.0.0.1:8000/ask";
+
+    const questionInput = document.getElementById("question");
+    const askBtn = document.getElementById("askBtn");
+    const answerBox = document.getElementById("answer");
+
+    async function askQuestion() {
+    const question = questionInput.value.trim();
+
+    if (question === "") {
+        answerBox.textContent = "Please type a question.";
+        return;
+    }
+
+    answerBox.textContent = "Thinking...";
+    askBtn.disabled = true;
+
+    try {
+        const response = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: question })
+        });
+
+        if (!response.ok) {
+        throw new Error("Server error: " + response.status);
+        }
+
+        const data = await response.json();
+        answerBox.textContent = data.answer;
+    } catch (error) {
+        answerBox.textContent = "Error: " + error.message + ". Is the FastAPI server running?";
+    }
+
+    askBtn.disabled = false;
+    }
+
+    askBtn.addEventListener("click", askQuestion);
+
+    questionInput.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+        askQuestion();
+    }
+    });
+  </script>
+</body>
+</html>
